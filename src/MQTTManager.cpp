@@ -25,7 +25,7 @@ void MQTTManager::reconnect() {
         Serial.print("Menghubungkan ke MQTT Broker... ");
 
         // Gunakan MAC Address sebagai Client ID agar unik
-        if (client.connect(macAddress.c_str())) {
+        if (client.connect(macAddress.c_str(), MQTT_USER, MQTT_PASS)) {
             Serial.println("Terhubung!");
             client.subscribe(commandTopic.c_str());
             Serial.println("Subscribed ke topik: " + commandTopic);

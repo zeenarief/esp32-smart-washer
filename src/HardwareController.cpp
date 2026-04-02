@@ -108,9 +108,16 @@ WasherState HardwareController::getState() {
     return currentState;
 }
 
-int HardwareController::getRemainingTimeMinutes() {
+int HardwareController::getRemainingTimeSeconds() {
     if (currentState == IDLE) return 0;
+
     unsigned long elapsed = millis() - stateStartTime;
+
+    // Keamanan ekstra: Jika waktu sudah lewat, pastikan tidak mengembalikan nilai minus
+    if (elapsed >= targetDurationMs) return 0;
+
     unsigned long remainingMs = targetDurationMs - elapsed;
-    return (int)(remainingMs / 60000UL) + 1; // +1 agar tidak langsung tampil 0
+
+    // Bagi 1000 untuk mendapatkan detik murni (tanpa pembulatan ke atas)
+    return (int)(remainingMs / 1000UL);
 }

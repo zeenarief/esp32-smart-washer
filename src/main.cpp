@@ -8,6 +8,7 @@ MQTTManager mqtt;
 HardwareController washer;
 
 unsigned long lastStatusUpdate = 0;
+int lastState = -1;
 
 // Fungsi ini akan dipanggil oleh MQTTManager saat ada pesan JSON masuk
 void onRemoteCommand(const char* cmd, int duration) {
@@ -43,13 +44,32 @@ void loop() {
     // Update state machine mesin cuci (non-blocking)
     washer.update();
 
-    // Publish status ke server Golang setiap 5 detik
-    if (millis() - lastStatusUpdate >= 5000) {
-        String stateStr = "IDLE";
-        if (washer.getState() == WASHING) stateStr = "WASHING";
-        if (washer.getState() == SPINNING) stateStr = "SPINNING";
+    // Ambil status saat ini
+    int currentState = washer.getState();
 
-        mqtt.publishStatus(stateStr, washer.getRemainingTimeMinutes());
+    // Deteksi jika terjadi pergantian status seketika itu juga (misal dari IDLE ke WASHING)
+    bool stateChanged = (currentState != lastState);
+
+    // Tentukan interval dinamis berdasarkan status
+    unsigned long publishInterval = 5000; // Default 5 detik untuk IDLE
+    if (currentState == WASHING || currentState == SPINNING) {
+        publishInterval = 1000; // 1 detik saat sedang bekerja (agar timer real-time)
+    }
+
+    // PUBLISH JIKA: Ada perubahan status (Event-Driven) ATAU Waktu interval telah habis (Polling)
+    if (stateChanged || (millis() - lastStatusUpdate >= publishInterval)) {
+
+        String stateStr = "IDLE";
+        if (currentState == WASHING) stateStr = "WASHING";
+        if (currentState == SPINNING) stateStr = "SPINNING";
+
+        // Konversi sisa waktu ke detik (jika fungsi getRemainingTimeSeconds() mengembalikan detik, langsung gunakan)
+        int remainingTime = washer.getRemainingTimeSeconds();
+
+        mqtt.publishStatus(stateStr, remainingTime);
+
+        // Reset timer dan update status terakhir
         lastStatusUpdate = millis();
+        lastState = currentState;
     }
 }

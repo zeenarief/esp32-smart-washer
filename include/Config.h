@@ -7,8 +7,10 @@
 const char* const AP_NAME = "SmartWasher_Setup";
 
 // --- Konfigurasi MQTT (Sesuaikan IP Golang Anda) ---
-const char* const MQTT_BROKER = "192.168.0.119";
+const char* const MQTT_BROKER = "207.211.150.31";
 const int MQTT_PORT = 1883;
+const char* const MQTT_USER = "washer_device";
+const char* const MQTT_PASS = "5ayangEla&Yusuf";
 
 // --- Konfigurasi Pin Relay (Active LOW/HIGH tergantung modul relay Anda) ---
 // Sesuaikan pin GPIO yang Anda gunakan di ESP32

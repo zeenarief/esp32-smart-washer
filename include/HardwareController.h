@@ -34,7 +34,7 @@ public:
     void stop();
 
     WasherState getState();
-    int getRemainingTimeMinutes();
+    int getRemainingTimeSeconds();
 };
 
 #endif
