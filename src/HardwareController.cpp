@@ -90,6 +90,7 @@ void HardwareController::handleWashingLogic() {
             break;
 
         case PAUSE_2:
+            digitalWrite(PIN_RELAY_WASH_DIR, RELAY_OFF);
             digitalWrite(PIN_RELAY_WASH_POWER, RELAY_OFF); // Matikan motor
             if (elapsedPhase >= durationPause) {
                 currentPhase = WASH_CW; // Ulangi siklus
